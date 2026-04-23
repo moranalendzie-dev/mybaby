@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I have something for you 💗</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --rose:    #e91e63;
+    --rose-l:  #f48fb1;
+    --rose-ll: #fce4ec;
+    --rose-d:  #c2185b;
+    --plum:    #8e24aa;
+    --cream:   #fff9f9;
+    --brown:   #5d4037;
+    --blush:   #f06292;
+    --sky:     #90caf9;
+    --gold:    #f9a825;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: 'Lora', Georgia, serif;
+    background: #fff9f9;
+    color: var(--brown);
+  }
+
+  /* ── CANVAS ── */
+  #canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── PAGE WRAPPER ── */
+  .page {
+    display: none;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    flex-direction: column;
+  }
+  .page.active { display: flex; }
+
+  /* ── CARD ── */
+  .card {
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1.5px solid rgba(255,200,220,0.6);
+    border-radius: 32px;
+    padding: 40px 36px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 12px 60px rgba(233,30,99,0.12), 0 2px 12px rgba(0,0,0,0.04);
+    text-align: center;
+    animation: fadeUp 0.6s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(28px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ── BEAR SVG WRAPPER ── */
+  .bear-box {
+    width: 170px;
+    height: 170px;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+
+  .bear-box svg { width: 100%; height: 100%; }
+
+  /* Idle gentle float */
+  @keyframes bearFloat {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+  .bear-idle { animation: bearFloat 3s ease-in-out infinite; }
+
+  /* Happy bounce */
+  @keyframes bearBounce {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    20%      { transform: translateY(-20px) rotate(-7deg); }
+    40%      { transform: translateY(-12px) rotate(5deg); }
+    60%      { transform: translateY(-20px) rotate(-5deg); }
+    80%      { transform: translateY(-8px) rotate(3deg); }
+  }
+  .bear-happy { animation: bearBounce 0.8s ease infinite; }
+
+  /* Sad shake */
+  @keyframes bearSad {
+    0%,100% { transform: rotate(0deg); }
+    25%      { transform: rotate(-4deg) translateY(3px); }
+    75%      { transform: rotate(4deg) translateY(3px); }
+  }
+  .bear-sad { animation: bearSad 1.4s ease-in-out infinite; }
+
+  /* ── TYPOGRAPHY ── */
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--rose-l);
+    margin-bottom: 10px;
+    font-family: 'Lora', serif;
+  }
+
+  .headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--rose-d);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .subtext {
+    font-size: 14px;
+    color: #b07a90;
+    line-height: 1.7;
+    margin-bottom: 26px;
+    font-style: italic;
+  }
+
+  /* ── BUTTONS ── */
+  .btn-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  .btn {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    padding: 13px 30px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    transition: transform .18s, box-shadow .18s, background .18s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, #f06292 0%, #e91e63 100%);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(233,30,99,.32);
+  }
+  .btn-yes:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 8px 30px rgba(233,30,99,.45);
+  }
+  .btn-yes:active { transform: scale(.97); }
+
+  .btn-no {
+    background: white;
+    color: var(--rose-d);
+    border: 1.5px solid var(--rose-l);
+  }
+  .btn-no:hover { background: var(--rose-ll); }
+  .btn-no:active { transform: scale(.97); }
+
+  .btn-back {
+    margin-top: 16px;
+    background: white;
+    color: var(--rose-d);
+    border: 1.5px solid var(--rose-l);
+    font-size: 14px;
+    padding: 11px 26px;
+  }
+  .btn-back:hover { background: var(--rose-ll); }
+
+  /* ── SAD MESSAGE ── */
+  .sad-note {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #b07a90;
+    font-style: italic;
+    margin: 14px 0 4px;
+  }
+
+  /* ── LOVE PAGE ── */
+  .love-card {
+    max-width: 520px;
+    text-align: left;
+    max-height: 88vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rose-l) transparent;
+    padding: 40px 34px;
+  }
+  .love-card::-webkit-scrollbar { width: 4px; }
+  .love-card::-webkit-scrollbar-thumb { background: var(--rose-l); border-radius: 4px; }
+
+  .love-header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .love-header .headline { font-size: 24px; }
+
+  /* poem block */
+  .block {
+    border-radius: 20px;
+    padding: 26px 24px;
+    margin-bottom: 20px;
+  }
+
+  .block-poem {
+    background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 100%);
+    border-left: 4px solid var(--rose);
+  }
+
+  .block-letter {
+    background: rgba(255,255,255,0.7);
+    border: 1.5px solid #f8bbd0;
+  }
+
+  .block-label {
+    font-family: 'Lora', serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--rose-d);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .block-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rose-l);
+    opacity: 0.5;
+  }
+
+  .poem-lines {
+    font-family: 'Playfair Display', serif;
+    font-size: 15.5px;
+    font-style: italic;
+    color: #880e4f;
+    line-height: 2.1;
+  }
+
+  .letter-text {
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    color: #5d4037;
+    line-height: 1.9;
+  }
+  .letter-text p { margin-bottom: 14px; }
+  .letter-text p:last-child { margin-bottom: 0; }
+
+  .sig {
+    margin-top: 20px;
+    text-align: right;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--rose-d);
+    font-size: 16px;
+  }
+
+  /* ── PARTICLE CANVAS HEARTS ── */
+  /* done in JS */
+
+  /* ── SPARKLES on YES click ── */
+  .spark {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    font-size: 20px;
+    animation: sparkFly .9s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  @keyframes sparkFly {
+    0%   { opacity:1; transform: translate(0,0) scale(.3); }
+    100% { opacity:0; transform: translate(var(--tx), var(--ty)) scale(1.2); }
+  }
+
+  /* ── SCROLL CUE on love page ── */
+  @keyframes scrollBob {
+    0%,100% { transform: translateY(0); opacity:.7; }
+    50%      { transform: translateY(6px); opacity:1; }
+  }
+  .scroll-cue {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 20px;
+    animation: scrollBob 1.5s ease-in-out infinite;
+    color: var(--rose-l);
+    cursor: pointer;
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 480px) {
+    .card { padding: 30px 22px; border-radius: 24px; }
+    .love-card { padding: 28px 20px; }
+    .headline { font-size: 22px; }
+    .poem-lines { font-size: 14.5px; }
+    .letter-text { font-size: 14px; }
+    .bear-box { width: 145px; height: 145px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particle background -->
+<canvas id="canvas"></canvas>
+
+<!-- ════════════════════════════════════
+     PAGE 1 — MAIN QUESTION
+═════════════════════════════════════ -->
+<section class="page active" id="page-main">
+  <div class="card">
+
+    <div class="bear-box bear-idle" id="bear-main-wrap">
+      <!-- Bear: cute pink bear, normal happy face -->
+      <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" id="bear-main-svg">
+        <!-- Ears back -->
+        <circle cx="50" cy="50" r="24" fill="#f9a8c9"/>
+        <circle cx="130" cy="50" r="24" fill="#f9a8c9"/>
+        <circle cx="50" cy="50" r="14" fill="#ffd6e8"/>
+        <circle cx="130" cy="50" r="14" fill="#ffd6e8"/>
+        <!-- Head -->
+        <circle cx="90" cy="100" r="60" fill="#f9a8c9"/>
+        <circle cx="90" cy="100" r="54" fill="#ffd6e8"/>
+        <!-- Eyes -->
+        <circle cx="70" cy="88" r="9" fill="#4a2c2a"/>
+        <circle cx="110" cy="88" r="9" fill="#4a2c2a"/>
+        <circle cx="72" cy="85" r="3.5" fill="white"/>
+        <circle cx="112" cy="85" r="3.5" fill="white"/>
+        <!-- Nose -->
+        <ellipse cx="90" cy="108" rx="10" ry="7" fill="#e91e63"/>
+        <!-- Mouth: happy curve -->
+        <path id="mm" d="M 74 118 Q 90 132 106 118" stroke="#c2185b" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- Blush -->
+        <circle cx="60" cy="110" r="12" fill="#f06292" opacity="0.3"/>
+        <circle cx="120" cy="110" r="12" fill="#f06292" opacity="0.3"/>
+        <!-- Small heart -->
+        <path d="M88 147 C88 147 80 140 80 135 C80 131 84 129 88 133 C92 129 96 131 96 135 C96 140 88 147 88 147Z" fill="#e91e63" opacity="0.7"/>
+      </svg>
+    </div>
+
+    <div class="eyebrow">just for you</div>
+    <div class="headline">Hi baby, I have something for you</div>
+    <div class="subtext"> do you want to know?</div>
+
+    <div class="btn-row">
+      <button class="btn btn-yes" onclick="goYes(this)">Yes</button>
+      <button class="btn btn-no"
+        onmouseenter="bearSadHover()"
+        onmouseleave="bearNormal()"
+        onclick="goNo()">No thanks</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE 2 — SAD PAGE
+═════════════════════════════════════ -->
+<section class="page" id="page-sad">
+  <div class="card">
+
+    <div class="bear-box bear-sad">
+      <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="24" fill="#f9a8c9"/>
+        <circle cx="130" cy="50" r="24" fill="#f9a8c9"/>
+        <circle cx="50" cy="50" r="14" fill="#ffd6e8"/>
+        <circle cx="130" cy="50" r="14" fill="#ffd6e8"/>
+        <circle cx="90" cy="100" r="60" fill="#f9a8c9"/>
+        <circle cx="90" cy="100" r="54" fill="#ffd6e8"/>
+        <!-- Droopy eyes -->
+        <circle cx="70" cy="90" r="8" fill="#4a2c2a"/>
+        <circle cx="110" cy="90" r="8" fill="#4a2c2a"/>
+        <circle cx="71" cy="88" r="2.8" fill="white"/>
+        <!-- Sad eyebrows -->
+        <path d="M 58 78 Q 70 70 78 76" stroke="#c2185b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M 102 76 Q 110 70 122 78" stroke="#c2185b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="90" cy="108" rx="10" ry="7" fill="#e91e63"/>
+        <!-- Sad mouth -->
+        <path d="M 74 122 Q 90 113 106 122" stroke="#c2185b" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="60" cy="110" r="12" fill="#f06292" opacity="0.3"/>
+        <circle cx="120" cy="110" r="12" fill="#f06292" opacity="0.3"/>
+        <!-- Tears animated -->
+        <ellipse cx="66" cy="104" rx="3.5" ry="5.5" fill="#90caf9" opacity="0.8">
+          <animate attributeName="cy" from="104" to="124" dur="1.4s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" from="0.85" to="0" dur="1.4s" repeatCount="indefinite"/>
+        </ellipse>
+        <ellipse cx="114" cy="104" rx="3.5" ry="5.5" fill="#90caf9" opacity="0.8">
+          <animate attributeName="cy" from="104" to="124" dur="1.4s" begin="0.35s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" from="0.85" to="0" dur="1.4s" begin="0.35s" repeatCount="indefinite"/>
+        </ellipse>
+      </svg>
+    </div>
+
+    <div class="headline" style="font-size:22px;">Oh no... :((</div>
+    <div class="sad-note">
+      Are you sure? I made this<br>just for you<br>
+      <span style="font-size:13px; opacity:.7;">It's okay to change your mind hehe</span>
+    </div>
+
+    <div class="btn-row" style="margin-top:18px;">
+      <button class="btn btn-yes" onclick="goBack()">Okay, I'm curious </button>
+    </div>
+    <button class="btn btn-back" onclick="goBack()">Take me back</button>
+
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE 3 — LOVE LETTER
+═════════════════════════════════════ -->
+<section class="page" id="page-love">
+  <div class="card love-card">
+
+    <div class="love-header">
+      <div class="bear-box bear-happy" id="bear-love-wrap" style="margin-bottom:16px;">
+        <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="24" fill="#f9a8c9"/>
+          <circle cx="130" cy="50" r="24" fill="#f9a8c9"/>
+          <circle cx="50" cy="50" r="14" fill="#ffd6e8"/>
+          <circle cx="130" cy="50" r="14" fill="#ffd6e8"/>
+          <circle cx="90" cy="100" r="60" fill="#f9a8c9"/>
+          <circle cx="90" cy="100" r="54" fill="#ffd6e8"/>
+          <!-- Heart eyes -->
+          <text x="70" y="95" text-anchor="middle" font-size="22" fill="#e91e63">♥</text>
+          <text x="110" y="95" text-anchor="middle" font-size="22" fill="#e91e63">♥</text>
+          <ellipse cx="90" cy="110" rx="10" ry="7" fill="#e91e63"/>
+          <!-- Big happy mouth -->
+          <path d="M 72 120 Q 90 138 108 120" stroke="#c2185b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="112" r="13" fill="#f06292" opacity="0.35"/>
+          <circle cx="120" cy="112" r="13" fill="#f06292" opacity="0.35"/>
+          <!-- Floating hearts above -->
+          <text x="42" y="36" font-size="14" fill="#e91e63" opacity="0.85">♥</text>
+          <text x="132" y="30" font-size="12" fill="#e91e63" opacity="0.75">♥</text>
+          <text x="90"  y="20" font-size="16" fill="#e91e63" opacity="0.9" text-anchor="middle">♥</text>
+        </svg>
+      </div>
+      <div class="eyebrow">for you, always</div>
+      <div class="headline" style="font-size:22px; text-align:center;">This is all for you, my love 💗</div>
+    </div>
+
+    <!-- POEM -->
+    <div class="block block-poem">
+      <div class="block-label">✦ A little poem ✦</div>
+      <div class="poem-lines">
+        From the moment I saw you,<br>
+        I just wanted to take care of you<br>
+        Like something in me said, "I want you safe, I want you okay"<br>
+        I wanted to be gentle with your soul,<br>
+        The kind of gentle you don’t have to ask for<br>
+        <br>
+        And if there are parts in your heart that hurt<br>
+        I don’t want to rush them or fix them all at once<br>
+        I just want to stay<br>
+        Sit with you through it<br>
+        And love you<br>
+        in a way that slowly mends what you don’t always show
+      </div>
+    </div>
+
+    <!-- LETTER -->
+    <div class="block block-letter">
+      <div class="block-label">✉ A letter from my heart ✉</div>
+      <div class="letter-text">
+        <p>My beloved,</p>
+        <p>I know lately things have been really tiring. I see it, even when you try to hide it, even when you say you’re okay; I see you. And I just want you to know, my baby, palagi ko man to masabi pero... it’s okay to not be okay, you don’t always have to hold everything together.</p>
+        <p>I know you carry so much every single day. Your feelings, your responsibilities, everything you hold for the people around you. You are stronger than you realize, but you don't have to be strong all the time, not with me, never with me.</p>
+        <p>I just want you to know that I’m here. Not just when things are easy and good, but more on the days when everything feels heavy. The days when your mind won’t rest, when your heart feels full but empty at the same time. I’m here even if you don’t have the words, even if all you can give is silence. I’ll stay. I’m not going anywhere.</p>
+        <p>Before all this, I really thought you were going to be here the whole summer. I was holding on to all the little plans we talked about... Lalo na yung sabi natin mag attend tayo pride hehe, experiencing it side by side, and making memories out of it. I was really looking forward to that, to being with you in those moments. But even when there's a change of plans and I'm really going to miss you, I understand, and more than missing you, I care about you being okay, as long as you're taking care of yourself. Maybe not now man, but someday, we’ll still get that moment, ma experience din natin iyan ng magkasama! just at the right time. For now, what matters most is that you get to rest and that both of us take care of ourselves. If going home is what you need to breathe, to feel safe again, to slowly fix what feels heavy inside you, then I support you. Always.</p>
+        <p>And baby, please don’t feel guilty for choosing yourself this time. I know you… I know na you worry about what you’re leaving behind here, Lalo na gina expect ka tao sayo, or na kasi ayaw mo ma disappoint sila. But my love, you don’t have to carry that guilt. You’re not abandoning anything; you’re taking care of yourself. And that matters. You deserve rest without pressure, peace without overthinking, and space to heal without feeling like you have to rush back. Take all the time you need, okay? I’ll be right here. I’m not going anywhere.</p>
+        <p>I know I can’t fix everything for you, and I wish I could, kahit konti lang, just to make things lighter for you. But what I can do is stay. I’ll stay gentle with you and patient with you, and I’ll love you in a way that doesn’t feel heavy or demanding. Kahit malayo ka, I’m still here. You’re not alone in this.</p>
+        <p>I hope while you’re there, you allow yourself to rest without thinking too much. I hope you find small, quiet moments where your mind feels lighter. Kahit paunti-unti lang, baby steps bb auh. And if there are still days that feel hard, that’s okay too. You don’t have to rush your healing. I’ll wait for you—no pressure, no expectations.</p>
+        <p>And pag balik mo… when your heart feels a little more okay, I’ll still be here. The same me. Loving you the same way. Waiting for you with open arms. Know na I’ll always be here for you, Kelly.</p>
+        <p>You are so deeply loved. Not because of what you do or how much you carry, but simply because you are you. I’m so proud of you, baby, for choosing yourself, for being brave enough to step back and take care of your heart. That’s not easy, and I see that.</p>
+        <p>I love you. Always. No matter where you are, no matter what you’re feeling, no matter how long it takes. I’m here, my baby, loving you, and holding a place for you in my arms whenever you’re ready to come home.</p>
+
+      </div>
+      <div class="sig">Yours, always and completely.</div>
+    </div>
+
+    <div class="scroll-cue" onclick="this.style.display='none'">↓</div>
+
+  </div>
+</section>
+
+<script>
+/* ─── PARTICLE BACKGROUND ─── */
+(function(){
+  const c = document.getElementById('canvas');
+  const ctx = c.getContext('2d');
+  let W, H, particles=[];
+
+  function resize(){
+    W = c.width  = window.innerWidth;
+    H = c.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // gradient bg
+  function drawBg(){
+    const g = ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,   '#fce4ec');
+    g.addColorStop(0.4, '#f8d7f0');
+    g.addColorStop(0.7, '#ede7f6');
+    g.addColorStop(1,   '#fce4ec');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+  }
+
+  function Particle(){
+    this.reset = function(){
+      this.x   = Math.random()*W;
+      this.y   = H + 20;
+      this.vy  = -(0.3 + Math.random()*0.6);
+      this.vx  = (Math.random()-.5)*0.4;
+      this.r   = 5 + Math.random()*9;
+      this.a   = 0.08 + Math.random()*0.12;
+      this.rot = Math.random()*Math.PI*2;
+      this.rv  = (Math.random()-.5)*0.02;
+      this.col = ['#f48fb1','#f06292','#e91e63','#ce93d8','#f9a8c9'][Math.floor(Math.random()*5)];
+    };
+    this.reset();
+    this.y = Math.random()*H;
+
+    this.draw = function(){
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rot);
+      ctx.globalAlpha = this.a;
+      ctx.fillStyle = this.col;
+      // draw a simple heart path
+      const s = this.r/10;
+      ctx.beginPath();
+      ctx.moveTo(0, -2*s);
+      ctx.bezierCurveTo( 5*s, -7*s,  12*s, 0,      0,  8*s);
+      ctx.bezierCurveTo(-12*s, 0,    -5*s, -7*s,   0, -2*s);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    this.update = function(){
+      this.x   += this.vx;
+      this.y   += this.vy;
+      this.rot += this.rv;
+      if(this.y < -20) this.reset();
+    };
+  }
+
+  for(let i=0;i<28;i++) particles.push(new Particle());
+
+  function loop(){
+    drawBg();
+    particles.forEach(p=>{ p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ─── SCREEN MANAGEMENT ─── */
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  // re-trigger animation
+  const card = el.querySelector('.card');
+  if(card){ card.style.animation='none'; card.offsetHeight; card.style.animation=''; }
+  window.scrollTo(0,0);
+}
+
+/* ─── BEAR REACTIONS on main page ─── */
+function bearSadHover(){
+  document.getElementById('bear-main-wrap').className = 'bear-box bear-sad';
+  const m = document.getElementById('mm');
+  if(m) m.setAttribute('d','M 74 124 Q 90 113 106 124');
+}
+function bearNormal(){
+  document.getElementById('bear-main-wrap').className = 'bear-box bear-idle';
+  const m = document.getElementById('mm');
+  if(m) m.setAttribute('d','M 74 118 Q 90 132 106 118');
+}
+
+/* ─── SPARKLE BURST ─── */
+function burst(x, y){
+  const chars = ['♥','💗','💕','✨','🌸','💖','🌷'];
+  for(let i=0;i<12;i++){
+    const el = document.createElement('div');
+    el.className = 'spark';
+    const angle = (i/12)*Math.PI*2;
+    const dist  = 50 + Math.random()*70;
+    el.style.setProperty('--tx', Math.cos(angle)*dist+'px');
+    el.style.setProperty('--ty', Math.sin(angle)*dist+'px');
+    el.style.left = x+'px';
+    el.style.top  = y+'px';
+    el.textContent = chars[Math.floor(Math.random()*chars.length)];
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 950);
+  }
+}
+
+/* ─── NAV ─── */
+function goYes(btn){
+  const r = btn.getBoundingClientRect();
+  burst(r.left + r.width/2, r.top + r.height/2);
+  setTimeout(()=> show('page-love'), 420);
+}
+
+function goNo(){
+  show('page-sad');
+}
+
+function goBack(){
+  bearNormal();
+  show('page-main');
+}
+
+/* hide scroll cue after scroll */
+document.getElementById('page-love').addEventListener('scroll', function(){
+  const cue = this.querySelector('.scroll-cue');
+  if(cue) cue.style.display='none';
+}, {once:true, passive:true});
+</script>
+</body>
+</html>
